@@ -7,4 +7,4 @@ Myoffice(교직원 퇴근 위젯) 설치파일 배포 저장소입니다. 소스
 
 ## 릴리즈 방법
 
-소스 저장소에서 버전을 올려 main에 병합합니다. 태그 전에 소스에서 `npm run check`를 통과시켜야 합니다(Actions는 빌드만 하고 테스트·린트는 돌리지 않습니다). 태그 `vX.Y.Z`를 push한 뒤, `gh workflow run release.yml -R bernard1215/Myoffice-releases -f tag=vX.Y.Z`를 실행합니다. Actions가 빌드·서명해 Release를 올리고 `public/latest.json`을 갱신합니다.
+소스 저장소에서 버전을 올려 main에 병합합니다. 태그 전에 소스에서 `npm run check`를 통과시켜야 합니다(Actions는 빌드만 하고 테스트·린트는 돌리지 않습니다). 태그 `vX.Y.Z`를 push한 뒤, `gh workflow run release.yml -R bernard1215/Myoffice-releases -f tag=vX.Y.Z`를 실행합니다. Actions가 빌드·서명해 Release를 draft로 올리고, `latest.json`을 검사해 `public/latest.json`을 갱신한 뒤 Release를 공개합니다. 배포 중인 버전보다 낮거나 같은 태그는 실패하며, 의도한 경우에만 `-f allow_downgrade=true`를 붙입니다.
