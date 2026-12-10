@@ -1,5 +1,6 @@
 # 소스(비공개) 저장소의 태그를 빌드·서명해 이 저장소의 Release(draft)에 올리고,
-# public/latest.json을 갱신한 뒤 Release를 공개한다.
+# latest.json을 검사해 Release를 공개한 뒤 public/latest.json을 갱신한다.
+# 두 잡은 release 환경에서 돈다(main 브랜치 제한은 환경 설정에서).
 name: Release
 
 on:
@@ -24,8 +25,11 @@ concurrency:
 jobs:
   build:
     runs-on: windows-latest
+    environment: release
     permissions:
       contents: write
+    outputs:
+      key_id: ${{ steps.pubkey.outputs.key_id }}
     env:
       TAG: ${{ inputs.tag }}
     steps:
@@ -81,6 +85,26 @@ jobs:
             process.exit(ok ? 0 : 1);
           '
 
+      # 앱에 들어갈 공개키의 키 번호. publish 잡에서 서명의 키 번호와 비교한다
+      - name: 업데이트 공개키 번호
+        id: pubkey
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const conf = JSON.parse(fs.readFileSync("src/src-tauri/tauri.conf.json", "utf8"));
+            // minisign 파일: 둘째 줄을 base64로 풀면 2~9바이트가 키 번호(리틀엔디언이라 뒤집어 표기)
+            const line = Buffer.from(conf.plugins.updater.pubkey, "base64").toString("utf8").split(/\r?\n/)[1] ?? "";
+            const bytes = Buffer.from(line, "base64");
+            if (bytes.length !== 42) {
+              console.log("::error::업데이트 공개키 형식이 올바르지 않습니다.");
+              process.exit(1);
+            }
+            const id = Buffer.from(bytes.subarray(2, 10)).reverse().toString("hex").toUpperCase();
+            console.log(`공개키 번호 ${id}`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `key_id=${id}\n`);
+          '
+
       # 자산을 올리기 전에 막아야 같은 태그의 기존 Release를 덮어쓰지 않는다
       - name: 다운그레이드 검사
         shell: bash
@@ -110,6 +134,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          # 컴파일러 경고에 비공개 소스 줄이 찍히지 않게 끈다
+          RUSTFLAGS: -Awarnings
         with:
           projectPath: src
           tagName: ${{ inputs.tag }}
@@ -126,6 +152,7 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     env:
@@ -138,6 +165,7 @@ jobs:
       - name: latest.json 받아 검사
         env:
           GH_TOKEN: ${{ github.token }}
+          KEY_ID: ${{ needs.build.outputs.key_id }}
         run: |
           gh release download "$TAG" -p latest.json -D "$RUNNER_TEMP"
           jq -e --arg v "${TAG#v}" --arg prefix "https://github.com/bernard1215/Myoffice-releases/releases/download/$TAG/" '
@@ -150,14 +178,36 @@ jobs:
                 )
             )
           ' "$RUNNER_TEMP/latest.json" > /dev/null
+          # 앱의 공개키와 다른 키로 서명됐으면 기존 사용자가 업데이트하지 못한다
+          node -e '
+            const fs = require("fs");
+            const { platforms } = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/latest.json", "utf8"));
+            const expected = process.env.KEY_ID;
+            if (!/^[0-9A-F]{16}$/.test(expected)) {
+              console.log("::error::build 잡에서 공개키 번호를 받지 못했습니다.");
+              process.exit(1);
+            }
+            let ok = true;
+            for (const key of ["windows-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi"]) {
+              const line = Buffer.from(platforms[key].signature, "base64").toString("utf8").split(/\r?\n/)[1] ?? "";
+              const bytes = Buffer.from(line, "base64");
+              const id = Buffer.from(bytes.subarray(2, 10)).reverse().toString("hex").toUpperCase();
+              if (bytes.length !== 74 || id !== expected) {
+                console.log(`::error::${key} 서명의 키 번호(${id})가 공개키(${expected})와 다릅니다.`);
+                ok = false;
+              }
+            }
+            process.exit(ok ? 0 : 1);
+          '
 
-      - name: public/latest.json 커밋
+      # 공개하기 전에 막는다. 지난 실행의 publish만 다시 돌려 옛 버전으로 덮는 것도 여기서 걸린다
+      - name: 공개 전 다운그레이드 검사
         env:
           ALLOW_DOWNGRADE: ${{ inputs.allow_downgrade }}
         run: |
-          # 이미 같은 파일이면(push 뒤 공개에 실패해 다시 돌린 경우) 공개 단계로 넘어간다
+          # 이미 같은 latest.json이 반영돼 있으면(다시 돌린 경우) 통과
           if cmp -s "$RUNNER_TEMP/latest.json" public/latest.json; then
-            echo "latest.json 변경 없음"
+            echo "latest.json 이미 반영됨"
             exit 0
           fi
           # 지난 실행의 publish만 다시 돌려 옛 버전으로 덮는 것을 막는다
@@ -168,14 +218,22 @@ jobs:
               exit 1
             fi
           fi
+
+      # latest.json이 가리키는 파일이 먼저 공개돼 있어야 한다
+      - name: Release 공개
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --draft=false
+
+      - name: public/latest.json 커밋
+        run: |
+          if cmp -s "$RUNNER_TEMP/latest.json" public/latest.json; then
+            echo "latest.json 변경 없음"
+            exit 0
+          fi
           cp "$RUNNER_TEMP/latest.json" public/latest.json
           git add public/latest.json
           git config user.name "bernard1215"
           git config user.email "bernard1215@users.noreply.github.com"
           git commit -m "latest.json: $TAG"
           git push origin HEAD:main
-
-      - name: Release 공개
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit "$TAG" --draft=false
