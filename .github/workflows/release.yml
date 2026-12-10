@@ -1,0 +1,239 @@
+# 소스(비공개) 저장소의 태그를 빌드·서명해 이 저장소의 Release(draft)에 올리고,
+# latest.json을 검사해 Release를 공개한 뒤 public/latest.json을 갱신한다.
+# 두 잡은 release 환경에서 돈다(main 브랜치 제한은 환경 설정에서).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "소스 저장소 태그 (예: v0.1.0)"
+        required: true
+        type: string
+      allow_downgrade:
+        description: "현재 배포 버전보다 낮거나 같아도 진행"
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      contents: write
+    outputs:
+      key_id: ${{ steps.pubkey.outputs.key_id }}
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: 태그 형식 검사
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::태그는 vX.Y.Z 형식이어야 합니다."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: bernard1215/Myoffice
+          ref: refs/tags/${{ inputs.tag }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          path: src
+          persist-credentials: false
+
+      # 현재 배포 중인 latest.json (다운그레이드 검사용)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          path: releases
+          sparse-checkout: public
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - name: 태그와 앱 버전 비교
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const read = (file) => fs.readFileSync("src/" + file, "utf8");
+            const cargoPackage = read("src-tauri/Cargo.toml").split(/^\[/m).find((s) => s.startsWith("package]"));
+            const versions = {
+              "src-tauri/tauri.conf.json": JSON.parse(read("src-tauri/tauri.conf.json")).version,
+              "package.json": JSON.parse(read("package.json")).version,
+              "src-tauri/Cargo.toml": cargoPackage?.match(/^version\s*=\s*"([^"]+)"/m)?.[1],
+            };
+            let ok = true;
+            for (const [file, version] of Object.entries(versions)) {
+              if (`v${version}` !== process.env.TAG) {
+                console.log(`::error::${file} 버전(${version})과 태그(${process.env.TAG})가 다릅니다.`);
+                ok = false;
+              }
+            }
+            process.exit(ok ? 0 : 1);
+          '
+
+      # 앱에 들어갈 공개키의 키 번호. publish 잡에서 서명의 키 번호와 비교한다
+      - name: 업데이트 공개키 번호
+        id: pubkey
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("fs");
+            const conf = JSON.parse(fs.readFileSync("src/src-tauri/tauri.conf.json", "utf8"));
+            // minisign 파일: 둘째 줄을 base64로 풀면 2~9바이트가 키 번호(리틀엔디언이라 뒤집어 표기)
+            const line = Buffer.from(conf.plugins.updater.pubkey, "base64").toString("utf8").split(/\r?\n/)[1] ?? "";
+            const bytes = Buffer.from(line, "base64");
+            if (bytes.length !== 42) {
+              console.log("::error::업데이트 공개키 형식이 올바르지 않습니다.");
+              process.exit(1);
+            }
+            const id = Buffer.from(bytes.subarray(2, 10)).reverse().toString("hex").toUpperCase();
+            console.log(`공개키 번호 ${id}`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `key_id=${id}\n`);
+          '
+
+      # 자산을 올리기 전에 막아야 같은 태그의 기존 Release를 덮어쓰지 않는다
+      - name: 다운그레이드 검사
+        shell: bash
+        env:
+          ALLOW_DOWNGRADE: ${{ inputs.allow_downgrade }}
+        run: |
+          if [[ "$ALLOW_DOWNGRADE" != "true" && -f releases/public/latest.json ]]; then
+            current=$(node -p "require('./releases/public/latest.json').version")
+            if [[ "$(printf '%s\n' "${TAG#v}" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+              echo "::error::배포 중인 버전($current)보다 낮거나 같습니다($TAG). 의도한 것이면 allow_downgrade를 켜세요."
+              exit 1
+            fi
+          fi
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src/src-tauri -> target
+
+      # 이 저장소는 로그가 공개된다. 비공개 소스가 찍히지 않게 test·lint는 돌리지 않는다(태그 전에 소스에서 npm run check).
+      - run: npm ci
+        working-directory: src
+
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          # 컴파일러 경고에 비공개 소스 줄이 찍히지 않게 끈다
+          RUSTFLAGS: -Awarnings
+        with:
+          projectPath: src
+          tagName: ${{ inputs.tag }}
+          releaseName: Myoffice ${{ inputs.tag }}
+          releaseBody: |
+            설치 방법: `setup.exe` 파일을 받아 실행하는 것을 권장합니다(`.msi`도 제공).
+            코드 서명이 없어 Windows SmartScreen 경고가 뜨면 '추가 정보 → 실행'을 누르세요.
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: --bundles msi,nsis
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - name: latest.json 받아 검사
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEY_ID: ${{ needs.build.outputs.key_id }}
+        run: |
+          gh release download "$TAG" -p latest.json -D "$RUNNER_TEMP"
+          jq -e --arg v "${TAG#v}" --arg prefix "https://github.com/bernard1215/Myoffice-releases/releases/download/$TAG/" '
+            .version == $v
+            and (
+              [.platforms["windows-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi"]]
+              | all(
+                  (.signature | type == "string" and length > 0)
+                  and (.url | type == "string" and startswith($prefix))
+                )
+            )
+          ' "$RUNNER_TEMP/latest.json" > /dev/null
+          # 앱의 공개키와 다른 키로 서명됐으면 기존 사용자가 업데이트하지 못한다
+          node -e '
+            const fs = require("fs");
+            const { platforms } = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + "/latest.json", "utf8"));
+            const expected = process.env.KEY_ID;
+            if (!/^[0-9A-F]{16}$/.test(expected)) {
+              console.log("::error::build 잡에서 공개키 번호를 받지 못했습니다.");
+              process.exit(1);
+            }
+            let ok = true;
+            for (const key of ["windows-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi"]) {
+              const line = Buffer.from(platforms[key].signature, "base64").toString("utf8").split(/\r?\n/)[1] ?? "";
+              const bytes = Buffer.from(line, "base64");
+              const id = Buffer.from(bytes.subarray(2, 10)).reverse().toString("hex").toUpperCase();
+              if (bytes.length !== 74 || id !== expected) {
+                console.log(`::error::${key} 서명의 키 번호(${id})가 공개키(${expected})와 다릅니다.`);
+                ok = false;
+              }
+            }
+            process.exit(ok ? 0 : 1);
+          '
+
+      # 공개하기 전에 막는다. 지난 실행의 publish만 다시 돌려 옛 버전으로 덮는 것도 여기서 걸린다
+      - name: 공개 전 다운그레이드 검사
+        env:
+          ALLOW_DOWNGRADE: ${{ inputs.allow_downgrade }}
+        run: |
+          # 이미 같은 latest.json이 반영돼 있으면(다시 돌린 경우) 통과
+          if cmp -s "$RUNNER_TEMP/latest.json" public/latest.json; then
+            echo "latest.json 이미 반영됨"
+            exit 0
+          fi
+          # 지난 실행의 publish만 다시 돌려 옛 버전으로 덮는 것을 막는다
+          if [[ "$ALLOW_DOWNGRADE" != "true" && -f public/latest.json ]]; then
+            current=$(jq -r .version public/latest.json)
+            if [[ "$(printf '%s\n' "${TAG#v}" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+              echo "::error::배포 중인 버전($current)보다 낮거나 같습니다($TAG)."
+              exit 1
+            fi
+          fi
+
+      # latest.json이 가리키는 파일이 먼저 공개돼 있어야 한다
+      - name: Release 공개
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$TAG" --draft=false
+
+      - name: public/latest.json 커밋
+        run: |
+          if cmp -s "$RUNNER_TEMP/latest.json" public/latest.json; then
+            echo "latest.json 변경 없음"
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/latest.json" public/latest.json
+          git add public/latest.json
+          git config user.name "bernard1215"
+          git config user.email "bernard1215@users.noreply.github.com"
+          git commit -m "latest.json: $TAG"
+          git push origin HEAD:main
