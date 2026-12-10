@@ -60,13 +60,8 @@ jobs:
         with:
           workspaces: src/src-tauri -> target
 
+      # 이 저장소는 로그가 공개된다. 비공개 소스가 찍히지 않게 test·lint는 돌리지 않는다(태그 전에 소스에서 npm run check).
       - run: npm ci
-        working-directory: src
-
-      - run: npm test
-        working-directory: src
-
-      - run: npm run lint
         working-directory: src
 
       - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
