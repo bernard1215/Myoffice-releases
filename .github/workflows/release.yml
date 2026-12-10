@@ -1,0 +1,124 @@
+# 소스(비공개) 저장소의 태그를 빌드·서명해 이 저장소의 Release에 올리고 public/latest.json을 갱신한다.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "소스 저장소 태그 (예: v0.1.0)"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: 태그 형식 검사
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::태그는 vX.Y.Z 형식이어야 합니다."
+            exit 1
+          fi
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: bernard1215/Myoffice
+          ref: refs/tags/${{ inputs.tag }}
+          ssh-key: ${{ secrets.SOURCE_DEPLOY_KEY }}
+          path: src
+          persist-credentials: false
+
+      - name: 태그와 앱 버전 비교
+        shell: bash
+        run: |
+          version=$(node -p "require('./src/src-tauri/tauri.conf.json').version")
+          if [[ "v$version" != "$TAG" ]]; then
+            echo "::error::tauri.conf.json 버전($version)과 태그($TAG)가 다릅니다."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src/src-tauri -> target
+
+      - run: npm ci
+        working-directory: src
+
+      - run: npm test
+        working-directory: src
+
+      - run: npm run lint
+        working-directory: src
+
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: src
+          tagName: ${{ inputs.tag }}
+          releaseName: Myoffice ${{ inputs.tag }}
+          releaseBody: |
+            설치 방법: `setup.exe` 파일을 받아 실행하는 것을 권장합니다(`.msi`도 제공).
+            코드 서명이 없어 Windows SmartScreen 경고가 뜨면 '추가 정보 → 실행'을 누르세요.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: --bundles msi,nsis
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - name: latest.json 받아 검사
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" -p latest.json -D "$RUNNER_TEMP"
+          jq -e --arg v "${TAG#v}" '
+            .version == $v
+            and (.platforms["windows-x86_64"].url | type == "string" and length > 0)
+            and (.platforms["windows-x86_64"].signature | type == "string" and length > 0)
+          ' "$RUNNER_TEMP/latest.json" > /dev/null
+
+      - name: public/latest.json 커밋
+        run: |
+          cp "$RUNNER_TEMP/latest.json" public/latest.json
+          git add public/latest.json
+          if git diff --cached --quiet; then
+            echo "latest.json 변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "latest.json: $TAG"
+          git push origin HEAD:main

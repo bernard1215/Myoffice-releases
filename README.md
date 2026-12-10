@@ -4,3 +4,7 @@ Myoffice(교직원 퇴근 위젯) 설치파일 배포 저장소입니다. 소스
 
 - 설치파일: [Releases](https://github.com/bernard1215/Myoffice-releases/releases)에서 최신 `*-setup.exe`(또는 `.msi`)를 받아 실행합니다.
 - 자동 업데이트: 앱이 `latest.json`(Vercel)을 확인해 새 버전을 알려 줍니다.
+
+## 릴리즈 방법
+
+소스 저장소에서 버전을 올려 main에 병합하고 태그 `vX.Y.Z`를 push한 뒤, `gh workflow run release.yml -R bernard1215/Myoffice-releases -f tag=vX.Y.Z`를 실행합니다. Actions가 빌드·서명해 Release를 올리고 `public/latest.json`을 갱신합니다.
