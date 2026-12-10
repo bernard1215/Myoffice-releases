@@ -139,7 +139,7 @@ jobs:
         with:
           projectPath: src
           tagName: ${{ inputs.tag }}
-          releaseName: Myoffice ${{ inputs.tag }}
+          releaseName: 나만의행정실 ${{ inputs.tag }}
           releaseBody: |
             설치 방법: `setup.exe` 파일을 받아 실행하는 것을 권장합니다(`.msi`도 제공).
             코드 서명이 없어 Windows SmartScreen 경고가 뜨면 '추가 정보 → 실행'을 누르세요.
