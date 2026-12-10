@@ -1,19 +1,19 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "notes": "설치 방법: `setup.exe` 파일을 받아 실행하는 것을 권장합니다(`.msi`도 제공).\n코드 서명이 없어 Windows SmartScreen 경고가 뜨면 '추가 정보 → 실행'을 누르세요.",
-  "pub_date": "2026-12-10T03:25:48.786Z",
+  "pub_date": "2026-12-10T11:00:41.514Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQWdTeGJjcDk4WFVaYllMZisreFlVbEZ5eVdwMWpadTBtRExiSnMvMjhmQ05jRU9YS1Y3d0tqZ3JxMFNkV1VLWUtkRWt0ZkxGaTYyQURFTVVMa1JyTkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODczMTQ0CWZpbGU6TXlvZmZpY2VfMC4xLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS4wCnd2aEpxbjZ4RVk1RTQxbTdRb0VDcHQ0QmxlZUIxNGJrejYrQW94TEd3QXFqdUNLa2lCb05SZHQwbS9YdFlCQ25CWTBPQURyK2lUY1pBQmJHWEZydkJ3PT0K",
-      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.0/Myoffice_0.1.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQWs2Um1WNjcwOHUyNC9SQjBWZUVJVnUvYTRxbjlFNXluYmhHNjNjS0NsRkxFWUppalJrMXRiWEJ2NDVEaDY4WVZDZHlSaGN1ZWthU2RGVGpxR0JWcEFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTAwNDM1CWZpbGU6TXlvZmZpY2VfMC4xLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS4xClpIczk0QnFGVkk0WWcyUStiNUthVnk1MFAvL25RLzhBbUdGbFhRRzZHU3RxemJMTTA5MWI1MWNsaFFxdXNyOEw4U0VCM0U5ZUh4OCtqSWRtZnREZkNRPT0K",
+      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.1/Myoffice_0.1.1_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQWdTeGJjcDk4WFVaYllMZisreFlVbEZ5eVdwMWpadTBtRExiSnMvMjhmQ05jRU9YS1Y3d0tqZ3JxMFNkV1VLWUtkRWt0ZkxGaTYyQURFTVVMa1JyTkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODczMTQ0CWZpbGU6TXlvZmZpY2VfMC4xLjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS4wCnd2aEpxbjZ4RVk1RTQxbTdRb0VDcHQ0QmxlZUIxNGJrejYrQW94TEd3QXFqdUNLa2lCb05SZHQwbS9YdFlCQ25CWTBPQURyK2lUY1pBQmJHWEZydkJ3PT0K",
-      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.0/Myoffice_0.1.0_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQWs2Um1WNjcwOHUyNC9SQjBWZUVJVnUvYTRxbjlFNXluYmhHNjNjS0NsRkxFWUppalJrMXRiWEJ2NDVEaDY4WVZDZHlSaGN1ZWthU2RGVGpxR0JWcEFNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTAwNDM1CWZpbGU6TXlvZmZpY2VfMC4xLjFfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS4xClpIczk0QnFGVkk0WWcyUStiNUthVnk1MFAvL25RLzhBbUdGbFhRRzZHU3RxemJMTTA5MWI1MWNsaFFxdXNyOEw4U0VCM0U5ZUh4OCtqSWRtZnREZkNRPT0K",
+      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.1/Myoffice_0.1.1_x64-setup.exe"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXZwbkJORm1tcDd1ZGN1YUp0MDZ1aWR2T2JKZk1CZ2hmelhhSU1Lc3QvdkNqYzJyMFZWbjF5aHovaUJqdDRRZElEVTBkSmk3TGc0UVU5Ry9PY3EyWWdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODczMTQ0CWZpbGU6TXlvZmZpY2VfMC4xLjBfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjAuMS4wCkNEaHMrNitjU2NNeDF3MzJ0emY2czIyVkZ6aDZjZUJORGlsbDg4c1NLeTVrSTRpbFhWdGJJenBCd2xodlozeFBncGMrR1ExdTVXRTR4VzdpVkk4VkFnPT0K",
-      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.0/Myoffice_0.1.0_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXRlbWdjZXlyRGxmU1R0ZGNwOG15U2JvcVRma0RyckpjbXB0Skx1T2hVQ2p1aEkvQWg2VnUrMGNYaDVmbjRzYXF5SXEvOU9Zb2FvVmdCUnhzb09md2djPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2OTAwNDM1CWZpbGU6TXlvZmZpY2VfMC4xLjFfeDY0X2VuLVVTLm1zaQl2ZXJzaW9uOjAuMS4xCmpZazlXZURkRWQyK0VjT0ZVRGJCbzJDeWFFQ0crcmhhSUUybzVWNDcvRFJzVHBHWmJqeVp4WkcvSFZOb3lacVFUVkx3Ni9FdzJxQWgva3RHdlpGZ0FBPT0K",
+      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.1.1/Myoffice_0.1.1_x64_en-US.msi"
     }
   }
 }
