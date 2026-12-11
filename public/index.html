@@ -1,2 +1,266 @@
-<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><title>Myoffice</title>
-<p>Myoffice 설치파일은 <a href="https://github.com/bernard1215/Myoffice-releases/releases/latest">GitHub Releases</a>에서 받을 수 있습니다.</p></html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>나만의행정실 — Windows 내려받기</title>
+  <meta name="description" content="학교 근무자를 위한 바탕화면 위젯. 퇴근 카운트다운, 오늘 번 돈, 일정, 급식, 앱·사이트·문서 모음. Windows 10·11용 설치 파일을 받으세요.">
+  <meta property="og:title" content="나만의행정실">
+  <meta property="og:description" content="학교 근무자를 위한 바탕화면 위젯 — 퇴근 카운트다운, 오늘 번 돈, 일정, 급식, 앱·사이트·문서 모음">
+  <meta property="og:image" content="/icon.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/icon.png" type="image/png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1a2332;
+      --muted: #5c6b7f;
+      --accent: #5b9fd4;
+      --accent-hover: #4a8fc4;
+      --accent-soft: #e8f2fa;
+      --border: #dde5ef;
+      --shadow: 0 12px 40px rgba(26, 35, 50, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121820;
+        --card: #1c2430;
+        --text: #eef2f7;
+        --muted: #9aa8b8;
+        --accent: #6eb0e0;
+        --accent-hover: #8bc4eb;
+        --accent-soft: #243040;
+        --border: #2e3a4a;
+        --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 2.5rem;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem 1.5rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 18px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      margin: 0 0 1.25rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .release {
+      margin-bottom: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .release strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      max-width: 100%;
+      padding: 0.9rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      text-align: center;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover,
+    .btn:focus-visible {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      margin-top: 0.75rem;
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover,
+    .btn-secondary:focus-visible {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+    .download-meta {
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .download-meta a {
+      color: var(--accent);
+    }
+    .box {
+      margin-top: 1.5rem;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      font-size: 0.875rem;
+    }
+    .box h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .box ol {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+    .box li {
+      margin-bottom: 0.4rem;
+    }
+    .box li:last-child {
+      margin-bottom: 0;
+    }
+    .req {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .footer {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card">
+      <img class="icon" src="/icon.png" width="80" height="80" alt="나만의행정실 앱 아이콘">
+      <h1>나만의행정실</h1>
+      <p class="tagline">학교 근무자를 위한 바탕화면 위젯 — 퇴근 카운트다운, 오늘 번 돈, 일정, 급식, 앱·사이트·문서 모음</p>
+      <p class="release">
+        최신 버전 <strong id="version">불러오는 중…</strong>
+        · <span id="pub-date"></span>
+      </p>
+      <a id="download-btn" class="btn" href="https://github.com/bernard1215/Myoffice-releases/releases/latest">Windows용 내려받기 (setup.exe)</a>
+      <p id="download-meta" class="download-meta" hidden></p>
+      <a class="btn btn-secondary" href="/manual/">사용설명서 보기</a>
+      <section class="box" aria-labelledby="install-heading">
+        <h2 id="install-heading">설치 방법</h2>
+        <ol>
+          <li><code>setup.exe</code>를 받아 실행</li>
+          <li>「Windows의 PC 보호」 창이 뜨면 「추가 정보 → 실행」(코드 서명이 없어서 뜨는 경고)</li>
+          <li>설치 뒤 바탕화면 오른쪽에 위젯이 뜹니다. 업데이트는 앱이 알아서 알려 줍니다.</li>
+        </ol>
+      </section>
+      <p class="req">필요 환경: Windows 10·11 (64비트)</p>
+    </main>
+    <p class="footer">데이터는 내 PC에만 저장됩니다. 사용으로 인한 결과는 사용자가 직접 확인해 주세요.</p>
+  </div>
+  <script>
+    (function () {
+      var GITHUB_LATEST = "https://github.com/bernard1215/Myoffice-releases/releases/latest";
+
+      function formatPubDate(pubDate) {
+        var d = new Date(pubDate);
+        if (isNaN(d.getTime())) return "";
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function isExeUrl(url) {
+        try {
+          var path = new URL(url).pathname.toLowerCase();
+          return path.slice(-4) === ".exe";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setFallback(btn, meta) {
+        btn.href = GITHUB_LATEST;
+        meta.hidden = false;
+        meta.textContent = "";
+        var link = document.createElement("a");
+        link.href = GITHUB_LATEST;
+        link.textContent = "GitHub에서 받기";
+        meta.appendChild(link);
+      }
+
+      function setSuccess(btn, meta, exeUrl) {
+        btn.href = exeUrl;
+        meta.hidden = false;
+        meta.textContent = "";
+        var link = document.createElement("a");
+        link.href = GITHUB_LATEST;
+        link.textContent = "다른 형식(.msi)·이전 버전: GitHub Releases";
+        meta.appendChild(link);
+      }
+
+      var versionEl = document.getElementById("version");
+      var dateEl = document.getElementById("pub-date");
+      var btn = document.getElementById("download-btn");
+      var meta = document.getElementById("download-meta");
+
+      fetch("/latest.json", { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (data.version) versionEl.textContent = "v" + data.version;
+          else versionEl.textContent = "—";
+          dateEl.textContent = data.pub_date ? formatPubDate(data.pub_date) : "";
+
+          var platform = data.platforms && data.platforms["windows-x86_64"];
+          var url = platform && platform.url;
+          if (url && isExeUrl(url)) setSuccess(btn, meta, url);
+          else setFallback(btn, meta);
+        })
+        .catch(function () {
+          versionEl.textContent = "—";
+          dateEl.textContent = "";
+          setFallback(btn, meta);
+        });
+    })();
+  </script>
+</body>
+</html>
