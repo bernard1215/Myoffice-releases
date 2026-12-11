@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" fill="none">
+  <!-- 파일(왼쪽) -->
+  <path d="M12 30C12 27.7909 13.7909 26 16 26H28L36 34V62C36 64.2091 34.2091 66 32 66H16C13.7909 66 12 64.2091 12 62V30Z" fill="#EEF6FC" stroke="#5B9FD4" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M28 26V34H36" stroke="#5B9FD4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M18 44H30M18 51H27M18 58H24" stroke="#8C97A4" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- 화살표(가운데) -->
+  <path d="M40 46H53" stroke="#5B9FD4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M48 40L54 46L48 52" stroke="#5B9FD4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 위젯 창(오른쪽) -->
+  <rect x="58" y="16" width="28" height="64" rx="6" fill="#F6F8FA" stroke="#6E7B8B" stroke-width="2.5"/>
+  <path d="M58 26H86" stroke="#B7C0CC" stroke-width="2"/>
+  <circle cx="77" cy="21" r="1.4" fill="#8C97A4"/>
+  <circle cx="81.5" cy="21" r="1.4" fill="#8C97A4"/>
+  <rect x="63" y="32" width="18" height="40" rx="3" fill="#EEF6FC" stroke="#5B9FD4" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+  <path d="M72 47V57M67 52H77" stroke="#5B9FD4" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
