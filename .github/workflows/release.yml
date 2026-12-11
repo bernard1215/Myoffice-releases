@@ -1,5 +1,5 @@
 # 소스(비공개) 저장소의 태그를 빌드·서명해 이 저장소의 Release(draft)에 올리고,
-# latest.json을 검사해 Release를 공개한 뒤 public/latest.json을 갱신한다.
+# latest.json을 검사하고 setup.exe 주소를 교행웹사이트로 바꾼 뒤 Release를 공개하고 public/latest.json을 갱신한다.
 # 두 잡은 release 환경에서 돈다(main 브랜치 제한은 환경 설정에서).
 name: Release
 
@@ -199,6 +199,49 @@ jobs:
             }
             process.exit(ok ? 0 : 1);
           '
+
+      # 학교망이 GitHub를 막아서 setup.exe는 교행웹사이트의 같은 파일을 가리키게 한다(DESIGN 11.1).
+      # draft Release의 setup.exe를 교행웹사이트 public/downloads/에 올려 push하면, 사이트 파일 해시가
+      # Release 파일과 같아진 뒤에만 주소를 바꾼다. 30분 안에 안 맞으면 실패(Release는 draft로 남음,
+      # 사이트 배포 뒤 "Re-run failed jobs"로 이 잡만 다시 돌린다). .msi 주소는 GitHub 그대로.
+      - name: 교행웹사이트 설치파일 확인·주소 바꾸기
+        timeout-minutes: 35
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://gyohaengfactory.com/downloads
+        run: |
+          json="$RUNNER_TEMP/latest.json"
+          names=$(jq -r '[.platforms[].url | select(endswith("-setup.exe")) | split("/") | last] | unique | .[]' "$json")
+          if [[ $(printf '%s\n' "$names" | grep -c .) -ne 1 || ! "$names" =~ ^[A-Za-z0-9._-]+-setup\.exe$ ]]; then
+            echo "::error::latest.json의 setup.exe 파일 이름을 하나로 정하지 못했습니다: $names"
+            exit 1
+          fi
+          name="$names"
+          gh release download "$TAG" -p "$name" -D "$RUNNER_TEMP/gh"
+          want=$(sha256sum "$RUNNER_TEMP/gh/$name" | cut -d' ' -f1)
+          echo "Release $name sha256 $want"
+          deadline=$((SECONDS + 30 * 60))
+          while :; do
+            got=""
+            if curl -fsSL --max-time 120 -o "$RUNNER_TEMP/site.exe" "$SITE/$name"; then
+              got=$(sha256sum "$RUNNER_TEMP/site.exe" | cut -d' ' -f1)
+            fi
+            if [[ "$got" == "$want" ]]; then
+              echo "교행웹사이트 파일 확인됨"
+              break
+            fi
+            if (( SECONDS >= deadline )); then
+              echo "::error::30분 안에 $SITE/$name 이 Release 파일과 같아지지 않았습니다(받은 해시: ${got:-없음}). 교행웹사이트에 올린 뒤 이 잡을 다시 돌리세요."
+              exit 1
+            fi
+            echo "교행웹사이트 파일 대기 중(받은 해시: ${got:-없음})"
+            sleep 30
+          done
+          jq --arg site "$SITE/$name" '
+            .platforms |= map_values(if (.url | endswith("-setup.exe")) then .url = $site else . end)
+          ' "$json" > "$RUNNER_TEMP/latest.site.json"
+          mv "$RUNNER_TEMP/latest.site.json" "$json"
+          jq '.platforms | map_values(.url)' "$json"
 
       # 공개하기 전에 막는다. 지난 실행의 publish만 다시 돌려 옛 버전으로 덮는 것도 여기서 걸린다
       - name: 공개 전 다운그레이드 검사
