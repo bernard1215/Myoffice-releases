@@ -1,19 +1,19 @@
 {
-  "version": "0.4.1",
+  "version": "0.4.2",
   "notes": "설치 방법: `setup.exe` 파일을 받아 실행하는 것을 권장합니다(`.msi`도 제공).\n코드 서명이 없어 Windows SmartScreen 경고가 뜨면 '추가 정보 → 실행'을 누르세요.",
-  "pub_date": "2026-12-14T00:05:18.983Z",
+  "pub_date": "2026-12-14T02:31:42.029Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXNzeHN2UWFvc21sTkpFY3RybU5TdThTcEN6RkZZVS96Qkc2MDlZTDJFNTJTZDRNODFza2t4blNaemMxZDBtTHlYN09OQlE5ek1zMDdZQVQ0UEtVUFFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjA2NzE0CWZpbGU6R29vZGF5RWR1XzAuNC4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMQozODFPc1VFa0NFMVBvUlVFMEVpNGY5eUV1ZzlVVGh1TGI3SnpsZnNYcHFQVENqZUhXeDhmQXdWY2xsT1QrQTY0WjlUaUtIMXdTV2p0cDhFbGk2TE9BZz09Cg==",
-      "url": "https://gyohaengfactory.com/downloads/GoodayEdu_0.4.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXExOUxPUVoyQlBFWnhrMm1zcStZL0UzdlRRbCtOaWpZRVJuL1FoYTVnRkxvbWtXNHZqQklKR2x1SmcrdlAySmlldVFxTHZYMGNIR3cvZk8zRlVwQ3c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjE1NDk2CWZpbGU6R29vZGF5RWR1XzAuNC4yX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMgpmQUZXQXRSOXhaTDBHNXg4Mk9sR1pGZmhIQkw3dmNtanZYKzZaWVJuS0hCbFlKUDYrLzFJVDBGbHVzb2psNy84MSttNHRtY0xDTTZ2a0V3c0pQMVBCUT09Cg==",
+      "url": "https://gyohaengfactory.com/downloads/GoodayEdu_0.4.2_x64-setup.exe"
     },
     "windows-x86_64-nsis": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXNzeHN2UWFvc21sTkpFY3RybU5TdThTcEN6RkZZVS96Qkc2MDlZTDJFNTJTZDRNODFza2t4blNaemMxZDBtTHlYN09OQlE5ek1zMDdZQVQ0UEtVUFFzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjA2NzE0CWZpbGU6R29vZGF5RWR1XzAuNC4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMQozODFPc1VFa0NFMVBvUlVFMEVpNGY5eUV1ZzlVVGh1TGI3SnpsZnNYcHFQVENqZUhXeDhmQXdWY2xsT1QrQTY0WjlUaUtIMXdTV2p0cDhFbGk2TE9BZz09Cg==",
-      "url": "https://gyohaengfactory.com/downloads/GoodayEdu_0.4.1_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXExOUxPUVoyQlBFWnhrMm1zcStZL0UzdlRRbCtOaWpZRVJuL1FoYTVnRkxvbWtXNHZqQklKR2x1SmcrdlAySmlldVFxTHZYMGNIR3cvZk8zRlVwQ3c0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjE1NDk2CWZpbGU6R29vZGF5RWR1XzAuNC4yX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMgpmQUZXQXRSOXhaTDBHNXg4Mk9sR1pGZmhIQkw3dmNtanZYKzZaWVJuS0hCbFlKUDYrLzFJVDBGbHVzb2psNy84MSttNHRtY0xDTTZ2a0V3c0pQMVBCUT09Cg==",
+      "url": "https://gyohaengfactory.com/downloads/GoodayEdu_0.4.2_x64-setup.exe"
     },
     "windows-x86_64-msi": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQWgvQzdDREpUVG1uUFpVcURtOUkrSCtFbWoxYTZoanR4YUgrdFArNW04WVdDK051T1RyNnJRdWtQQjVKVWVJYkthbk1SVFhudmhBRnhPaEtGYWEyd3dnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjA2NzE0CWZpbGU6R29vZGF5RWR1XzAuNC4xX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjQuMQpZSFdtS3hXV3pCTFo1cTUxYU9aa2lDeHVSL2RUcVdPYjhpVVpvOXhUbDhIL2lSM0R2THZZQTFXaHVkdERJenczOHRPbDczV3QyY3JlYmgyQWVHV2dBUT09Cg==",
-      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.4.1/GoodayEdu_0.4.1_x64_en-US.msi"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTeHBzQU55ZE1nQXErREtkQlFVSEZGeTBjR1VKSVUreHFQYWZVYndNZ3JOY1hZTHhpdGUwU1hGY0cxdllOemhBYkdqT3pRbGNzTVJmNHFJQXNLakR6NEdvZFY0TzJzc0E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MjE1NDk2CWZpbGU6R29vZGF5RWR1XzAuNC4yX3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjQuMgpOY0lFRXkxeHJHaHY2a1Y2ZHNPUUtLd1JsYzNMWHB0RHJTZGo1V2hmMHBReTZQeUIrMkZvUlBXeWM1eWhmZWJOalcxVGljaUFxZStZOTVPaU0wK0hDZz09Cg==",
+      "url": "https://github.com/bernard1215/Myoffice-releases/releases/download/v0.4.2/GoodayEdu_0.4.2_x64_en-US.msi"
     }
   }
 }
